@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="description" content="Questionnaire de suivi kinÃ©sithÃ©rapie">
+    <title>Suivi KinÃ©sithÃ©rapie</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            color: #1e293b;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        /* Loading State */
+        .loading-screen {
+            background: white;
+            border-radius: 16px;
+            padding: 40px 24px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .spinner {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 24px;
+            border: 4px solid #e2e8f0;
+            border-top: 4px solid #2563eb;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-screen p {
+            font-size: 16px;
+            color: #64748b;
+        }
+
+        /* Setup Screen */
+        .setup-screen {
+            background: white;
+            border-radius: 16px;
+            padding: 32px 24px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .setup-screen h1 {
+            font-size: 24px;
+            margin-bottom: 8px;
+            color: #0f172a;
+        }
+
+        .setup-screen p {
+            color: #64748b;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        .setup-screen input {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .setup-screen input:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        /* Error State */
+        .error-screen {
+            background: white;
+            border-radius: 16px;
+            padding: 40px 24px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+
+        .error-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .error-screen h2 {
+            font-size: 20px;
+            color: #991b1b;
+            margin-bottom: 12px;
+        }
+
+        .error-screen p {
+            color: #64748b;
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        /* Header */
+        .header {
+            background: white;
+            padding: 24px 24px 16px;
+            border-radius: 16px 16px 0 0;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+        }
+
+        .header h1 {
+            font-size: 28px;
+            color: #0f172a;
+            margin-bottom: 4px;
+        }
+
+        .header p {
+            font-size: 14px;
+            color: #64748b;
+        }
+
+        /* Main Form */
+        .form-wrapper {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .form-content {
+            padding: 24px;
+        }
+
+        /* Form Sections */
+        .form-section {
+            margin-bottom: 32px;
+        }
+
+        .form-section:last-of-type {
+            margin-bottom: 0;
+        }
+
+        .form-section label {
+            display: block;
+            font-weight: 600;
+            font-size: 16px;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+
+        .form-section .description {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 12px;
+            line-height: 1.4;
+        }
+
+        /* Slider Styling */
+        .slider-container {
+            position: relative;
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-size: 24px;
+        }
+
+        .slider-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2563eb;
+            padding: 8px 12px;
+            background: #eff6ff;
+            border-radius: 8px;
+            text-align: center;
+            min-width: 50px;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            outline: none;
+            -webkit-appearance: none;
+            appearance: none;
+            cursor: pointer;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:active {
+            transform: scale(1.2);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.5);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        input[type="range"]::-moz-range-thumb:active {
+            transform: scale(1.2);
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.5);
+        }
+
+        input[type="range"]::-moz-range-track {
+            background: transparent;
+            border: none;
+        }
+
+        /* Date Input */
+        input[type="date"] {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            color: #0f172a;
+            cursor: pointer;
+            transition: border-color 0.3s;
+        }
+
+        input[type="date"]:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        /* Textarea */
+        textarea {
+            width: 100%;
+            padding: 12px 16px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: inherit;
+            color: #0f172a;
+            resize: vertical;
+            min-height: 100px;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: #2563eb;
+        }
+
+        /* Collapsible Comment */
+        .comment-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            margin-bottom: 12px;
+            padding: 8px 0;
+            font-weight: 500;
+            color: #2563eb;
+            border: none;
+            background: none;
+            font-size: 14px;
+        }
+
+        .comment-toggle:hover {
+            opacity: 0.8;
+        }
+
+        .toggle-arrow {
+            display: inline-block;
+            transition: transform 0.3s;
+        }
+
+        .comment-toggle[aria-expanded="true"] .toggle-arrow {
+            transform: rotate(90deg);
+        }
+
+        .comment-section {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+        }
+
+        .comment-section.open {
+            max-height: 200px;
+        }
+
+        /* Buttons */
+        button {
+            font-family: inherit;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 16px;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+            color: white;
+            margin-top: 24px;
+            box-shadow: 0 4px 12px rgba(22, 163, 74, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(22, 163, 74, 0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-primary:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            padding: 12px 24px;
+            background: #2563eb;
+            color: white;
+            margin-top: 12px;
+        }
+
+        .btn-secondary:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        /* Success Message */
+        .success-message {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .success-box {
+            background: white;
+            padding: 40px 32px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.4s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(40px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .success-icon {
+            font-size: 64px;
+            margin-bottom: 16px;
+            animation: bounceIn 0.6s ease-out;
+        }
+
+        @keyframes bounceIn {
+            0% {
+                transform: scale(0);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .success-box h2 {
+            font-size: 24px;
+            color: #16a34a;
+            margin-bottom: 8px;
+        }
+
+        .success-box p {
+            color: #64748b;
+            font-size: 16px;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            body {
+                padding: 12px;
+            }
+
+            .header {
+                padding: 20px 20px 12px;
+            }
+
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .form-content {
+                padding: 20px;
+            }
+
+            .form-section {
+                margin-bottom: 24px;
+            }
+
+            .success-box {
+                padding: 32px 24px;
+                margin: 0 20px;
+            }
+        }
+
+        /* Hidden */
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Loading Screen -->
+        <div id="loadingScreen" class="loading-screen">
+            <div class="spinner"></div>
+            <p>Chargement de votre questionnaire...</p>
+        </div>
+
+        <!-- Setup Screen -->
+        <div id="setupScreen" class="setup-screen hidden">
+            <h1>Configuration</h1>
+            <p>Veuillez entrer l'URL du serveur fournie par votre kinÃ©sithÃ©rapeute.</p>
+            <input
+                type="url"
+                id="apiUrlInput"
+                placeholder="https://exemple.apps.googleusercontent.com/..."
+                aria-label="URL du serveur"
+            >
+            <button class="btn-secondary" onclick="handleSetupSubmit()">Configurer</button>
+        </div>
+
+        <!-- Error Screen -->
+        <div id="errorScreen" class="error-screen hidden">
+            <div class="error-icon">â ï¸</div>
+            <h2 id="errorTitle">Erreur</h2>
+            <p id="errorMessage"></p>
+            <button class="btn-secondary" id="retryButton" onclick="location.reload()">RÃ©essayer</button>
+        </div>
+
+        <!-- Form -->
+        <form id="formContainer" class="form-wrapper hidden">
+            <div class="header">
+                <h1>Suivi KinÃ©sithÃ©rapie</h1>
+                <p id="patientName"></p>
+            </div>
+
+            <div class="form-content" id="formContent">
+                <!-- Markers will be injected here -->
+            </div>
+
+            <!-- Date picker -->
+            <div class="form-content" style="border-top: 1px solid #e2e8f0; padding-top: 24px;">
+                <div class="form-section">
+                    <label for="responseDate">Date</label>
+                    <input
+                        type="date"
+                        id="responseDate"
+                        required
+                        aria-label="Date de rÃ©ponse"
+                    >
+                </div>
+
+                <!-- Comment section -->
+                <button
+                    type="button"
+                    class="comment-toggle"
+                    id="commentToggle"
+                    aria-expanded="false"
+                    aria-controls="commentSection"
+                >
+                    <span class="toggle-arrow">â¶</span>
+                    Commentaire (optionnel)
+                </button>
+
+                <div class="comment-section" id="commentSection">
+                    <textarea
+                        id="commentText"
+                        placeholder="Ajoutez un commentaire ou une note..."
+                        aria-label="Commentaire optionnel"
+                    ></textarea>
+                </div>
+
+                <button type="submit" class="btn-primary">Envoyer</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="success-message hidden">
+        <div class="success-box">
+            <div class="success-icon">â</div>
+            <h2>RÃ©ponse enregistrÃ©e !</h2>
+            <p>Merci d'avoir complÃ©tÃ© le questionnaire.</p>
+        </div>
+    </div>
+
+    <script>
+        // ===== CONFIGURATION =====
+        const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbybBmKz499P1xujUaZRzecU8v7PSoSrF2O2C7OoH4FeATJd_01wuP8aseeUhtZUUk9L/exec';
+
+        // ===== STATE MANAGEMENT =====
+        const state = {
+            patientId: null,
+            apiUrl: null,
+            patient: null,
+            markers: [],
+            formData: {},
+        };
+
+        // ===== INITIALIZATION =====
+        document.addEventListener('DOMContentLoaded', async () => {
+            await initializeApp();
+        });
+
+        async function initializeApp() {
+            // Get parameters from URL
+            const params = new URLSearchParams(window.location.search);
+            state.patientId = params.get('patientId');
+
+            let apiUrl = params.get('api');
+
+            // If no API URL in params, check localStorage, then use default
+            if (!apiUrl) {
+                apiUrl = localStorage.getItem('physiotherapy_api_url');
+            }
+            // Fallback vers l'URL par dÃ©faut
+            if (!apiUrl) {
+                apiUrl = DEFAULT_API_URL;
+            }
+
+            // Validate patient ID
+            if (!state.patientId) {
+                showError(
+                    'Lien invalide',
+                    'Contactez votre kinÃ©sithÃ©rapeute pour obtenir le lien correct.'
+                );
+                return;
+            }
+
+            state.apiUrl = apiUrl;
+            await fetchPatientForm();
+        }
+
+        // ===== UI STATES =====
+        function showSetupScreen() {
+            document.getElementById('loadingScreen').classList.add('hidden');
+            document.getElementById('setupScreen').classList.remove('hidden');
+            document.getElementById('formContainer').classList.add('hidden');
+            document.getElementById('apiUrlInput').focus();
+        }
+
+        function showError(title, message) {
+            document.getElementById('loadingScreen').classList.add('hidden');
+            document.getElementById('setupScreen').classList.add('hidden');
+            document.getElementById('formContainer').classList.add('hidden');
+
+            const errorScreen = document.getElementById('errorScreen');
+            document.getElementById('errorTitle').textContent = title;
+            document.getElementById('errorMessage').textContent = message;
+            errorScreen.classList.remove('hidden');
+        }
+
+        function showForm() {
+            document.getElementById('loadingScreen').classList.add('hidden');
+            document.getElementById('setupScreen').classList.add('hidden');
+            document.getElementById('errorScreen').classList.add('hidden');
+            document.getElementById('formContainer').classList.remove('hidden');
+        }
+
+        function showSuccessModal() {
+            document.getElementById('successModal').classList.remove('hidden');
+
+            // Auto-reset after 3 seconds
+            setTimeout(() => {
+                document.getElementById('successModal').classList.add('hidden');
+                resetForm();
+            }, 3000);
+        }
+
+        // ===== API CALLS =====
+        // Tout passe par GET pour Ã©viter les problÃ¨mes CORS avec Google Apps Script
+
+        async function fetchPatientForm() {
+            try {
+                const url = `${state.apiUrl}?action=getPatientForm&patientId=${encodeURIComponent(state.patientId)}`;
+                const response = await fetch(url);
+                const text = await response.text();
+                let data;
+                try { data = JSON.parse(text); } catch(e) {
+                    throw new Error('RÃ©ponse invalide du serveur');
+                }
+
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                // Adapter au format retournÃ© par le backend
+                state.patient = { nom: data.nom, prenom: data.prenom };
+                state.markers = data.markers || [];
+
+                renderForm();
+                showForm();
+            } catch (error) {
+                console.error('Fetch error:', error);
+                showError(
+                    'Impossible de se connecter',
+                    'VÃ©rifiez votre connexion Internet et que l\'URL du serveur est correcte. DÃ©tail : ' + error.message
+                );
+            }
+        }
+
+        async function submitResponse() {
+            try {
+                const date = document.getElementById('responseDate').value;
+                const commentaire = document.getElementById('commentText').value;
+
+                // Collect form data
+                const data = {};
+                state.markers.forEach(marker => {
+                    const value = document.getElementById(`marker-${marker.id}`).value;
+                    data[marker.id] = parseInt(value, 10);
+                });
+
+                const payload = {
+                    patientId: state.patientId,
+                    date: date,
+                    data: data,
+                };
+
+                if (commentaire.trim()) {
+                    payload.commentaire = commentaire;
+                }
+
+                // Envoi via GET avec payload encodÃ© en URL (contourne CORS)
+                const url = `${state.apiUrl}?action=submitResponse&payload=${encodeURIComponent(JSON.stringify(payload))}`;
+                const response = await fetch(url);
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}`);
+                }
+
+                const result = await response.json();
+
+                if (!result.success) {
+                    throw new Error(result.error || 'Erreur lors de l\'enregistrement');
+                }
+
+                // Save submission date
+                localStorage.setItem(
+                    `physiotherapy_last_submission_${state.patientId}`,
+                    date
+                );
+
+                showSuccessModal();
+            } catch (error) {
+                console.error('Submission error:', error);
+                alert('Erreur: ' + error.message + '\n\nVeuillez rÃ©essayer.');
+            }
+        }
+
+        // ===== FORM RENDERING =====
+        function renderForm() {
+            // Set patient name in header
+            if (state.patient && state.patient.prenom) {
+                document.getElementById('patientName').textContent =
+                    `Bonjour ${state.patient.prenom}`;
+            }
+
+            // Render markers
+            const formContent = document.getElementById('formContent');
+            formContent.innerHTML = '';
+
+            state.markers.forEach(marker => {
+                const section = document.createElement('div');
+                section.className = 'form-section';
+
+                const minValue = marker.min || 0;
+                const maxValue = marker.max || 100;
+                const defaultValue = (minValue + maxValue) / 2;
+
+                // Determine emoji based on inverted flag
+                let leftEmoji = 'ð°';
+                let rightEmoji = 'ð';
+                if (marker.inverted) {
+                    leftEmoji = 'ð';
+                    rightEmoji = 'ð°';
+                }
+
+                section.innerHTML = `
+                    <label for="marker-${marker.id}">${marker.label}</label>
+                    ${marker.description ? `<div class="description">${marker.description}</div>` : ''}
+                    <div class="slider-container">
+                        <div class="slider-labels">
+                            <span>${leftEmoji}</span>
+                            <div class="slider-value">${Math.round(defaultValue)}</div>
+                            <span>${rightEmoji}</span>
+                        </div>
+                        <input
+                            type="range"
+                            id="marker-${marker.id}"
+                            name="marker-${marker.id}"
+                            min="${minValue}"
+                            max="${maxValue}"
+                            value="${defaultValue}"
+                            aria-label="${marker.label}"
+                            aria-describedby="marker-${marker.id}-help"
+                        >
+                    </div>
+                `;
+
+                formContent.appendChild(section);
+
+                // Update value display on input
+                const slider = document.getElementById(`marker-${marker.id}`);
+                slider.addEventListener('input', (e) => {
+                    const valueDisplay = e.target.parentElement.querySelector('.slider-value');
+                    valueDisplay.textContent = Math.round(e.target.value);
+                });
+            });
+
+            // Set date input to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('responseDate').value = today;
+
+            // Setup form submission
+            document.getElementById('formContainer').addEventListener('submit', (e) => {
+                e.preventDefault();
+                submitResponse();
+            });
+
+            // Setup comment toggle
+            const commentToggle = document.getElementById('commentToggle');
+            const commentSection = document.getElementById('commentSection');
+
+            commentToggle.addEventListener('click', () => {
+                const isOpen = commentToggle.getAttribute('aria-expanded') === 'true';
+                commentToggle.setAttribute('aria-expanded', !isOpen);
+                commentSection.classList.toggle('open');
+
+                if (!isOpen) {
+                    document.getElementById('commentText').focus();
+                }
+            });
+        }
+
+        // ===== FORM RESET =====
+        function resetForm() {
+            state.markers.forEach(marker => {
+                const minValue = marker.min || 0;
+                const maxValue = marker.max || 100;
+                const defaultValue = (minValue + maxValue) / 2;
+
+                const slider = document.getElementById(`marker-${marker.id}`);
+                slider.value = defaultValue;
+
+                const valueDisplay = slider.parentElement.querySelector('.slider-value');
+                valueDisplay.textContent = Math.round(defaultValue);
+            });
+
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('responseDate').value = today;
+            document.getElementById('commentText').value = '';
+            document.getElementById('commentToggle').setAttribute('aria-expanded', 'false');
+            document.getElementById('commentSection').classList.remove('open');
+        }
+
+        // ===== SETUP HANDLER =====
+        function handleSetupSubmit() {
+            const apiUrl = document.getElementById('apiUrlInput').value.trim();
+
+            if (!apiUrl) {
+                alert('Veuillez entrer une URL');
+                return;
+            }
+
+            // Validate URL format
+            try {
+                new URL(apiUrl);
+            } catch {
+                alert('URL invalide');
+                return;
+            }
+
+            state.apiUrl = apiUrl;
+            localStorage.setItem('physiotherapy_api_url', apiUrl);
+
+            document.getElementById('loadingScreen').classList.remove('hidden');
+            document.getElementById('setupScreen').classList.add('hidden');
+
+            fetchPatientForm();
+        }
+    </script>
+</body>
+</html>
